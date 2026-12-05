@@ -1,0 +1,12 @@
+[Unit]
+Description=AI Town frontend (Vite dev server)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ai-town
+Environment=VITE_CONVEX_URL=http://HOSTNAME_OR_IP:3210
+ExecStart=%h/ai-town/node_modules/.bin/vite --host 0.0.0.0 --port 5173
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -4,9 +4,10 @@ const OPENAI_EMBEDDING_DIMENSION = 1536;
 const TOGETHER_EMBEDDING_DIMENSION = 768;
 const OLLAMA_EMBEDDING_DIMENSION = 1024;
 
-export const EMBEDDING_DIMENSION: number = OLLAMA_EMBEDDING_DIMENSION;
+export const EMBEDDING_DIMENSION: number = 768; // nomic-embed-text-v1.5 (768d) via LM Studio custom OpenAI-compatible provider
 
 export function detectMismatchedLLMProvider() {
+  if (process.env.LLM_API_URL) return; // custom OpenAI-compatible provider (LM Studio)
   switch (EMBEDDING_DIMENSION) {
     case OPENAI_EMBEDDING_DIMENSION:
       if (!process.env.OPENAI_API_KEY) {
@@ -138,6 +139,19 @@ export async function chatCompletion(
   },
 ) {
   const config = getLLMConfig();
+  if (!body.model && process.env.AGENT_MODELS_JSON) {
+    try {
+      const map = JSON.parse(process.env.AGENT_MODELS_JSON) as Record<string, string>;
+      const joined = body.messages.map((m) => m.content ?? "").join(String.fromCharCode(10));
+      const match = joined.match(/You are ([^,]+),/) || joined.match(/You are ([^,]+), statements about you/);
+      if (match && map[match[1].trim()]) {
+        body.model = map[match[1].trim()];
+        console.log("AGENT_MODEL_ROUTE " + match[1].trim() + " -> " + body.model);
+      }
+    } catch (e) {
+      console.error("Bad AGENT_MODELS_JSON", e);
+    }
+  }
   body.model = body.model ?? config.chatModel;
   const stopWords = body.stop ? (typeof body.stop === 'string' ? [body.stop] : body.stop) : [];
   if (config.stopWords) stopWords.push(...config.stopWords);
@@ -171,6 +185,13 @@ export async function chatCompletion(
       return new ChatCompletionContent(result.body!, stopWords);
     } else {
       const json = (await result.json()) as CreateChatCompletionResponse;
+      if (!json.choices || !json.choices[0]) {
+        console.error("Unexpected chat completion shape", JSON.stringify(json).slice(0, 500));
+        throw {
+          retry: true,
+          error: new Error("Unexpected chat completion shape: " + JSON.stringify(json).slice(0, 300)),
+        };
+      }
       const content = json.choices[0].message?.content;
       if (content === undefined) {
         throw new Error('Unexpected result from OpenAI: ' + JSON.stringify(json));

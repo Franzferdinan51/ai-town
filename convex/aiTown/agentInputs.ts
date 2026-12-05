@@ -6,6 +6,8 @@ import { movePlayer } from './movement';
 import { inputHandler } from './inputHandler';
 import { point } from '../util/types';
 import { Descriptions } from '../../data/characters';
+import { HermesDescriptions } from '../../data/hermesDescriptions';
+const AllDescriptions = [...HermesDescriptions, ...Descriptions];
 import { AgentDescription } from './agentDescription';
 import { Agent } from './agent';
 
@@ -121,7 +123,7 @@ export const agentInputs = {
       descriptionIndex: v.number(),
     },
     handler: (game, now, args) => {
-      const description = Descriptions[args.descriptionIndex];
+      const description = AllDescriptions[args.descriptionIndex % AllDescriptions.length];
       const playerId = Player.join(
         game,
         now,

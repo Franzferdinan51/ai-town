@@ -18,6 +18,7 @@ services:
       - '${PORT:-3210}:3210'
       - '${SITE_PROXY_PORT:-3211}:3211'
       - '${OLLAMA_PORT:-11434}:11434'
+    network_mode: host
     volumes:
       - data:/convex/data
     environment:
@@ -28,12 +29,13 @@ services:
       - CONVEX_CLOUD_ORIGIN=${URL_BASE:-http://127.0.0.1}:${PORT:-3210}
       - CONVEX_SITE_ORIGIN=${URL_BASE:-http://127.0.0.1}:${SITE_PROXY_PORT:-3211}
       - DATABASE_URL=${DATABASE_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
     healthcheck:
       test: curl -f http://localhost:3210/version
       interval: 5s
       start_period: 5s
-    networks:
-      - ai-town-network
 
   dashboard:
     image: ghcr.io/convex/convex-dashboard:latest
@@ -41,6 +43,8 @@ services:
       - '${DASHBOARD_PORT:-6791}:6791'
     environment:
       - NEXT_PUBLIC_DEPLOYMENT_URL=http://127.0.0.1:${PORT:-3210}
+    restart: unless-stopped
+    network_mode: host
     depends_on:
       backend:
         condition: service_healthy

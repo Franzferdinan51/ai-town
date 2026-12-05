@@ -1,0 +1,13 @@
+[Unit]
+Description=AI Town control service (LM Studio models, Hermes profiles, settings)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ai-town
+Environment=CONTROL_PORT=5180
+Environment=CONTROL_HOST=0.0.0.0
+ExecStart=/usr/bin/env node %h/ai-town/tools/control-service/server.mjs
+Restart=always
+
+[Install]
+WantedBy=default.target

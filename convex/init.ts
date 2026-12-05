@@ -2,6 +2,8 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import { DatabaseReader, MutationCtx, mutation } from './_generated/server';
 import { Descriptions } from '../data/characters';
+import { HermesDescriptions } from '../data/hermesDescriptions';
+const AllDescriptions = [...HermesDescriptions, ...Descriptions];
 import * as map from '../data/gentle';
 import { insertInput } from './aiTown/insertInput';
 import { Id } from './_generated/dataModel';
@@ -28,10 +30,10 @@ const init = mutation({
       worldStatus.engineId,
     );
     if (shouldCreate) {
-      const toCreate = args.numAgents !== undefined ? args.numAgents : Descriptions.length;
+      const toCreate = args.numAgents !== undefined ? args.numAgents : AllDescriptions.length;
       for (let i = 0; i < toCreate; i++) {
         await insertInput(ctx, worldStatus.worldId, 'createAgent', {
-          descriptionIndex: i % Descriptions.length,
+          descriptionIndex: i % AllDescriptions.length,
         });
       }
     }
