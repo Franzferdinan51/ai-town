@@ -37,49 +37,47 @@ export default function Game() {
   const scrollViewRef = useRef<HTMLDivElement>(null);
 
   if (!worldId || !engineId || !game) {
-    return null;
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-neutral-900 text-white/60 text-sm">
+        Connecting to the town…
+      </div>
+    );
   }
   return (
-    <>
+    <div className="absolute inset-0" ref={gameWrapperRef}>
       {SHOW_DEBUG_UI && <DebugTimeManager timeManager={timeManager} width={200} height={100} />}
-      <div className="mx-auto w-full w-full grid grid-rows-[320px_1fr] lg:grid-rows-[1fr] lg:grid-cols-[1fr_380px] grow min-h-[480px] h-full game-frame">
-        {/* Game area */}
-        <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
-          <div className="absolute inset-0">
-            <div className="container">
-              <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
-                {/* Re-propagate context because contexts are not shared between renderers.
+      {width > 0 && height > 0 && (
+        <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
+          {/* Re-propagate context because contexts are not shared between renderers.
 https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-531549215 */}
-                <ConvexProvider client={convex}>
-                  <PixiGame
-                    game={game}
-                    worldId={worldId}
-                    engineId={engineId}
-                    width={width}
-                    height={height}
-                    historicalTime={historicalTime}
-                    setSelectedElement={setSelectedElement}
-                  />
-                </ConvexProvider>
-              </Stage>
-            </div>
-          </div>
-        </div>
-        {/* Right column area */}
+          <ConvexProvider client={convex}>
+            <PixiGame
+              game={game}
+              worldId={worldId}
+              engineId={engineId}
+              width={width}
+              height={height}
+              historicalTime={historicalTime}
+              setSelectedElement={setSelectedElement}
+            />
+          </ConvexProvider>
+        </Stage>
+      )}
+      {selectedElement && (
         <div
-          className="flex flex-col overflow-y-auto shrink-0 px-4 py-6 sm:px-6 lg:w-[380px] xl:pr-6 border-t-8 sm:border-t-0 sm:border-l-8 border-brown-900  bg-brown-800 text-brown-100"
+          className="absolute top-0 right-0 h-full w-[360px] max-w-[88%] bg-neutral-900/95 border-l border-white/10 overflow-y-auto z-10 text-white"
           ref={scrollViewRef}
         >
           <PlayerDetails
             worldId={worldId}
             engineId={engineId}
             game={game}
-            playerId={selectedElement?.id}
+            playerId={selectedElement.id}
             setSelectedElement={setSelectedElement}
             scrollViewRef={scrollViewRef}
           />
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }

@@ -54,7 +54,7 @@ export function ModelsPanel() {
       <h2 className="text-2xl font-display mb-2">LM Studio Models</h2>
       <p className="mb-4 text-brown-200">Pick from the models LM Studio is serving. Loaded models are listed first. This never loads or unloads a model — load it in LM Studio first.</p>
       <ModelSelect label="Chat model (the town's brain)" value={chat} setValue={setChat} models={models.filter((m) => m.type !== 'embedding')} />
-      <ModelSelect label="Embedding model (memory search)" value={emb} setValue={setEmb} models={models} />
+      <ModelSelect label="Embedding model (memory search)" value={emb} setValue={setEmb} models={models.filter((m) => m.type === 'embedding')} />
       <button
         className="bg-amber-500 text-black font-bold px-4 py-2 rounded mr-2"
         onClick={async () => {
@@ -200,7 +200,7 @@ export function SettingsPanel() {
         }}>Save connection + models</button>
       </div>
       <ModelSelect label="Chat model" value={chat} setValue={setChat} models={models.filter((m) => m.type !== 'embedding')} />
-      <ModelSelect label="Embedding model" value={emb} setValue={setEmb} models={models} />
+      <ModelSelect label="Embedding model" value={emb} setValue={setEmb} models={models.filter((m) => m.type === 'embedding')} />
       <p className="text-xs text-brown-300 -mt-2 mb-5">Changing the embedding model changes the memory vector size (nomic-embed-text-v1.5 = 768). Old memories will not match — wipe &amp; reseed after changing it.</p>
 
       <h3 className="text-xs uppercase tracking-widest text-amber-200/80 mb-2">AI / town controls</h3>

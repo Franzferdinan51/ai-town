@@ -1,18 +1,12 @@
 import Game from './components/Game.tsx';
 
 import { ToastContainer } from 'react-toastify';
-import a16zImg from '../assets/a16z.png';
-import convexImg from '../assets/convex.svg';
-import starImg from '../assets/star.svg';
-import helpImg from '../assets/help.svg';
 import { useState } from 'react';
 import ReactModal from 'react-modal';
 import MusicButton from './components/buttons/MusicButton.tsx';
-import Button from './components/buttons/Button.tsx';
 import InteractButton from './components/buttons/InteractButton.tsx';
 import FreezeButton from './components/FreezeButton.tsx';
 import { MAX_HUMAN_PLAYERS } from '../convex/constants.ts';
-import PoweredByConvex from './components/PoweredByConvex.tsx';
 import { ModelsPanel, ProfilesPanel, SettingsPanel } from './components/ControlPanels.tsx';
 
 type Tab = 'town' | 'models' | 'profiles' | 'settings';
@@ -20,66 +14,77 @@ type Tab = 'town' | 'models' | 'profiles' | 'settings';
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('town');
+  const [panelOpen, setPanelOpen] = useState(true);
   return (
-    <main className="relative flex min-h-screen flex-col font-body game-background">
-      <PoweredByConvex />
+    <main className="h-screen w-screen flex flex-col bg-neutral-900 text-white font-system overflow-hidden">
       <ReactModal
         isOpen={helpModalOpen}
         onRequestClose={() => setHelpModalOpen(false)}
         style={modalStyles}
-        contentLabel="Help modal"
+        contentLabel="Help"
         ariaHideApp={false}
       >
-        <div className="font-body">
-          <h1 className="text-center text-6xl font-bold font-display game-title">Help</h1>
+        <div className="font-system text-sm leading-relaxed">
+          <h1 className="text-xl font-semibold mb-2">How AI Town works</h1>
           <p>
-            Welcome to AI town. AI town supports both anonymous <i>spectators</i> and logged in{' '}
-            <i>interactivity</i>.
+            AI characters live in the town, walk around, and talk to each other using your LM
+            Studio models. You mostly watch.
           </p>
-          <h2 className="text-4xl mt-4">Spectating</h2>
+          <h2 className="font-semibold mt-4 mb-1">Watching</h2>
           <p>
-            Click and drag to move around the town, and scroll in and out to zoom. You can click on
-            an individual character to view its chat history.
+            Drag to pan the map, scroll to zoom. Click a character to see who they are and what
+            they've been saying — their panel slides over the map.
           </p>
-          <h2 className="text-4xl mt-4">Interactivity</h2>
+          <h2 className="font-semibold mt-4 mb-1">Joining in</h2>
           <p>
-            Click the "Interact" button, and your character will appear somewhere on the map. To
-            talk to an agent, click on them and then click "Start conversation."
+            Use the Interact button in the side panel and your character appears on the map. Click
+            an agent, then "Start conversation" to talk to them. The town supports{' '}
+            {MAX_HUMAN_PLAYERS} humans at a time; idle humans are removed after five minutes.
           </p>
-          <p className="mt-4">
-            AI town only supports {MAX_HUMAN_PLAYERS} humans at a time. If you're idle for five
-            minutes, you'll be automatically removed from the simulation.
-          </p>
+          <button
+            className="mt-4 px-3 py-1.5 rounded bg-white/10 hover:bg-white/20"
+            onClick={() => setHelpModalOpen(false)}
+          >
+            Close
+          </button>
         </div>
       </ReactModal>
 
-      <div className="w-full h-screen relative isolate overflow-hidden flex flex-col">
-        {/* Header bar */}
-        <header className="flex items-center gap-4 px-5 py-3 flex-wrap">
-          <h1 className="text-4xl sm:text-5xl font-bold font-display leading-none tracking-wide game-title">
-            AI Town
-          </h1>
-          <p className="text-white/90 text-base sm:text-lg shadow-solid px-2">
-            A virtual town where AI characters live, chat and socialize — powered by your LM Studio.
-          </p>
-          <div className="flex gap-3 ml-auto items-center flex-wrap">
-            <FreezeButton />
-            <MusicButton />
-            <InteractButton />
-            <Button href="https://github.com/a16z-infra/ai-town" imgUrl={starImg}>Star</Button>
-            <Button imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>Help</Button>
-            <a href="https://a16z.com"><img className="w-7 h-7" src={a16zImg} alt="a16z" /></a>
-            <a href="https://convex.dev/c/ai-town"><img className="w-16 h-7" src={convexImg} alt="Convex" /></a>
-          </div>
-        </header>
+      {/* Slim header */}
+      <header className="h-12 shrink-0 flex items-center gap-3 px-4 bg-neutral-900 border-b border-white/10">
+        <h1 className="text-lg font-semibold tracking-wide">AI Town</h1>
+        <span className="text-sm text-white/50 hidden sm:inline">
+          AI characters, powered by your LM Studio
+        </span>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm"
+            onClick={() => setHelpModalOpen(true)}
+          >
+            Help
+          </button>
+          <button
+            className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm"
+            onClick={() => setPanelOpen(!panelOpen)}
+          >
+            {panelOpen ? 'Hide panel' : 'Show panel'}
+          </button>
+        </div>
+      </header>
 
-        {/* Main split: game gets the room, panels get a real sidebar */}
-        <div className="flex flex-1 min-h-0 flex-col xl:flex-row gap-4 px-4 pb-4">
-          <section className="flex-1 min-w-0 min-h-[55vh] xl:min-h-0 flex">
-            <Game />
-          </section>
-          <aside className="xl:w-[430px] shrink-0 flex flex-col bg-brown-800/95 border-4 border-brown-900 shadow-2xl overflow-hidden">
-            <nav className="flex text-center font-display text-lg">
+      {/* Body: map fills everything the panel doesn't take */}
+      <div className="flex flex-1 min-h-0">
+        <section className="flex-1 relative min-w-0">
+          <Game />
+        </section>
+        {panelOpen && (
+          <aside className="w-[400px] max-w-[92vw] shrink-0 flex flex-col bg-neutral-900 border-l border-white/10 min-h-0">
+            <div className="flex items-center gap-2 px-3 py-2 border-b border-white/10 flex-wrap">
+              <FreezeButton />
+              <MusicButton />
+              <InteractButton />
+            </div>
+            <nav className="flex text-center text-sm border-b border-white/10">
               {(
                 [
                   ['town', 'Town'],
@@ -91,20 +96,33 @@ export default function Home() {
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`flex-1 py-3 px-2 ${tab === t ? 'bg-amber-500 text-black' : 'bg-brown-900 text-brown-100 hover:bg-brown-700'}`}
+                  className={`flex-1 py-2.5 px-2 ${
+                    tab === t
+                      ? 'bg-amber-500 text-black font-semibold'
+                      : 'text-white/70 hover:bg-white/10'
+                  }`}
                 >
                   {label}
                 </button>
               ))}
             </nav>
-            <div className="overflow-y-auto p-5 flex-1">
+            <div className="overflow-y-auto p-4 flex-1 text-sm">
               {tab === 'town' && (
-                <div className="font-system text-sm text-brown-100 space-y-3">
-                  <h2 className="text-2xl font-display">Town</h2>
-                  <p>Click a character in the town to see who they are, their memories and their conversations — that panel opens right inside the town view.</p>
-                  <p>Use the <b>Models</b> tab to pick which LM Studio models the town thinks and remembers with.</p>
-                  <p>Use the <b>Profiles</b> tab to turn your Hermes profiles into town residents, each with its own persona and model.</p>
-                  <p>Use <b>Settings</b> to check every connection, pause the agents without closing the town, or reseed the world.</p>
+                <div className="space-y-3 text-white/85">
+                  <h2 className="text-base font-semibold text-white">Town</h2>
+                  <p>Click a character on the map to see who they are, their memories, and their conversations.</p>
+                  <p>
+                    <b className="text-white">Models</b> — pick which LM Studio models the town
+                    thinks and remembers with.
+                  </p>
+                  <p>
+                    <b className="text-white">Profiles</b> — turn your Hermes profiles into town
+                    residents, each with its own persona and model.
+                  </p>
+                  <p>
+                    <b className="text-white">Settings</b> — check connections, pause the agents,
+                    or reseed the world.
+                  </p>
                 </div>
               )}
               {tab === 'models' && <ModelsPanel />}
@@ -112,17 +130,17 @@ export default function Home() {
               {tab === 'settings' && <SettingsPanel />}
             </div>
           </aside>
-        </div>
-        <ToastContainer position="bottom-right" autoClose={2000} closeOnClick theme="dark" />
+        )}
       </div>
+      <ToastContainer position="bottom-right" autoClose={2000} closeOnClick theme="dark" />
     </main>
   );
 }
 
 const modalStyles = {
   overlay: {
-    backgroundColor: 'rgb(0, 0, 0, 75%)',
-    zIndex: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    zIndex: 30,
   },
   content: {
     top: '50%',
@@ -131,12 +149,10 @@ const modalStyles = {
     bottom: 'auto',
     marginRight: '-50%',
     transform: 'translate(-50%, -50%)',
-    maxWidth: '50%',
-
-    border: '10px solid rgb(23, 20, 33)',
-    borderRadius: '0',
-    background: 'rgb(35, 38, 58)',
+    width: 'min(560px, 92vw)',
+    border: '1px solid rgba(255,255,255,0.15)',
+    borderRadius: '8px',
+    background: '#1c1c1e',
     color: 'white',
-    fontFamily: '"Upheaval Pro", "sans-serif"',
   },
 };

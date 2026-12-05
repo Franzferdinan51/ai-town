@@ -14,7 +14,17 @@ function convexUrl(): string {
   if (!url) {
     throw new Error('Couldn’t find the Convex deployment URL.');
   }
-  return url;
+  // The browser must reach Convex on the same host it loaded this page from.
+  // A baked-in 127.0.0.1 / localhost / build-machine address only works on
+  // that one machine and silently breaks the town for everyone else, so
+  // always swap the hostname for the page's own hostname (keeping the port).
+  try {
+    const parsed = new URL(url);
+    parsed.hostname = window.location.hostname;
+    return parsed.toString().replace(/\/+$/, '');
+  } catch {
+    return url;
+  }
 }
 
 const convex = new ConvexReactClient(convexUrl(), { unsavedChangesWarning: false });
